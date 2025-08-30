@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Apple</title>
+  <meta name="description" content="A clean, responsive Apple-style website clone built with HTML, CSS, and JavaScript for learning purposes." />
+  <style>
+    /* ------------------------------
+       Base / Reset
+    ------------------------------ */
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg: #000;
+      --text: #f5f5f7;
+      --muted: #a1a1a6;
+      --card: #111112;
+      --panel: #f5f5f7;
+      --panel-text: #1d1d1f;
+      --accent: #0071e3;
+      --shadow: 0 10px 30px rgba(0,0,0,.15);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius: 12px;
+      --maxw: 1400px;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial;
+      color: var(--panel-text);
+      background: #fff;
+      line-height: 1.5;
+    }
+
+    .notice {
+      display: grid;
+      place-items: center;
+      background: #f5f5f7;
+      color: #1d1d1f;
+      font-size: .9rem;
+      padding: .6rem 1rem;
+      text-align: center;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255,255,255,.8);
+      backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid rgba(0,0,0,.06);
+    }
+    .nav {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 1rem;
+      padding: .6rem 1rem;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: .6rem;
+      font-weight: 700; color: #111;
+    }
+    .brand img { width:22px; height:22px; }
+
+    .links {
+      display: flex; gap: 1.1rem; justify-content: center; align-items: center; flex-wrap: wrap;
+    }
+    .links a {
+      color: #1d1d1f; text-decoration: none; font-size: .95rem; opacity: .9;
+      padding: .4rem .6rem; border-radius: 8px;
+    }
+    .links a:hover { background: rgba(0,0,0,.06); }
+
+    .nav-cta { display: flex; align-items: center; gap: .6rem; }
+    .icon-btn {
+      width: 36px; height: 36px; border: 1px solid rgba(0,0,0,.1); border-radius: 10px;
+      display: grid; place-items: center; background: #fff; cursor: pointer;
+    }
+    .menu-btn { display: none; }
+    /* Hide by default (desktop) */
+.mobile-drawer {
+  display: none;
+}
+
+
+/* Show only on mobile
+@media (max-width: 960px) {
+  .mobile-drawer {
+    display: block;
+    position: fixed; inset: 58px 0 auto 0; background: rgba(255,255,255,.98);
+    backdrop-filter: blur(12px); border-bottom: 1px solid rgba(0,0,0,.06);
+    transform: translateY(-110%); transition: transform .28s ease;
+  }
+  .mobile-drawer.open { transform: translateY(0); }
+  .mobile-links { display: grid; gap: .2rem; padding: .6rem; }
+  .mobile-links a { padding: .9rem 1rem; border-radius: 10px; text-decoration: none; color: #111; }
+  .mobile-links a:hover { background: rgba(0,0,0,.06); }
+} */
+
+
+    @media (max-width: 960px) {
+      .mobile-drawer {
+        position: fixed; inset: 58px 0 auto 0; background: rgba(255,255,255,.98);
+        backdrop-filter: blur(12px); border-bottom: 1px solid rgba(0,0,0,.06);
+        transform: translateY(-110%); transition: transform .28s ease;
+      }
+      .mobile-drawer.open { transform: translateY(0); }
+      .mobile-links { display: grid; gap: .2rem; padding: .6rem; }
+      .mobile-links a { padding: .9rem 1rem; border-radius: 10px; text-decoration: none; color: #111; }
+      .mobile-links a:hover { background: rgba(0,0,0,.06); }
+    }
+
+    .hero {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 88vh;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 8rem 1rem 4rem;
+    }
+    .hero-inner { max-width: 960px; }
+    .eyebrow { color: var(--muted); text-transform: uppercase; font-size: .85rem; }
+    .title { font-size: clamp(2.2rem, 6vw, 5rem); font-weight: 800; margin: .3rem 0; }
+    .subtitle { font-size: clamp(1rem, 2.5vw, 1.4rem); color: #d2d2d7; margin-bottom: 1.25rem; }
+    .cta-row { display: inline-grid; grid-auto-flow: column; gap: .8rem; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 44px; padding: 0 16px; border-radius: 999px;
+      background: #1d1d1f; color: #fff; text-decoration: none; font-weight: 600;
+    }
+    .btn.secondary { background: transparent; color: #2997ff; border: none; }
+
+    .hero-img img, .art img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
+      border-radius: 18px;
+    }
+
+    .section { padding: 4rem 1rem; background: var(--panel); }
+    .container { max-width: var(--maxw); margin: 0 auto; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 1.2rem; }
+    @media (max-width:960px){ .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: #fff; border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow);
+      display: grid; align-content: start; min-height: 460px;
+    }
+    .card.dark { background: #000; color: #fff; }
+    .card .content { padding: 2.2rem; }
+    .card-title { font-size: 2rem; margin:.2rem 0; }
+
+    footer { 
+      background: #f5f5f7; 
+      color: #6e6e73; 
+      font-size: .9rem; 
+      border-top: 1px solid rgba(0,0,0,.08); 
+    } 
+    .footer-inner { max-width: var(--maxw); 
+      margin: 0 auto; 
+      padding: 2rem 1rem; 
+    } 
+    .footer-grid { 
+      display: grid; 
+      grid-template-columns: repeat(5,1fr); 
+      gap: 1rem; 
+    } 
+    .footer-grid h4 { 
+      color: #1d1d1f; 
+      margin: 0 0 .6rem; 
+      font-size: .95rem; 
+    } 
+    .footer-grid a { 
+      color: inherit; 
+      text-decoration: none; 
+      display: inline-block; 
+      padding: .25rem 0; 
+    } 
+    .footer-grid a:hover { 
+      text-decoration: underline; 
+    } 
+    .legal {
+       border-top: 1px solid rgba(0,0,0,.08);
+        margin-top: 1rem; 
+        padding-top: 1rem; 
+        display: flex; 
+        gap: 1rem; 
+        flex-wrap: wrap; 
+        align-items: center; 
+      } 
+      @media (max-width: 960px) { 
+        .footer-grid { 
+          grid-template-columns: repeat(2,1fr); 
+        } 
+      } 
+      @media (max-width: 560px) { 
+        .footer-grid { grid-template-columns: 1fr; 
+        } 
+      }
+  </style>
+</head>
+<body>
+  <div class="notice">Get education pricing and special offers. <a href="#store" style="color:var(--accent)">Shop now</a>.</div>
+
+  <header id="top">
+    <nav class="nav">
+      <a class="brand" href="#top" aria-label="Home">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg" alt="Apple Logo">
+        <span>Apple</span>
+      </a>
+      <div class="links">
+        <a href="#mac">Mac</a><a href="#ipad">iPad</a><a href="#iphone">iPhone</a><a href="#watch">Watch</a>
+        <a href="#airpods">AirPods</a><a href="#tv">TV</a>
+      </div>
+      <div class="nav-cta">
+        <button class="icon-btn">🔍</button>
+        <button class="icon-btn">🛍️</button>
+        <button class="icon-btn menu-btn" id="menuBtn">☰</button>
+      </div>
+    </nav>
+    <div class="mobile-drawer" id="drawer">
+      <div class="mobile-links">
+        <a href="#mac">Mac</a>
+        <a href="#ipad">iPad</a>
+        <a href="#iphone">iPhone</a>
+        <a href="#watch">Watch</a>
+        <a href="#airpods">AirPods</a>
+        <a href="#tv">TV</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- iPhone Hero -->
+  <section class="hero" id="iphone" style="--bg:#000">
+    <div class="hero-inner">
+      <h1 class="title">iPhone 15 Pro</h1>
+      <p class="subtitle">Titanium. A17 Pro chip. Pro camera system.</p>
+      <div class="cta-row">
+        <a class="btn" href="#store">Buy</a>
+        <a class="btn secondary" href="#">Learn more ›</a>
+      </div>
+      <div class="hero-img">
+        <img src="./Images/Iphone 15 pro.jpg" alt="iPhone Pro">
+      </div>
+    </div>
+  </section>
+
+  <!-- Mac Hero -->
+  <section class="hero" id="mac" style="--bg:#f5f5f7;color:#1d1d1f;">
+    <div class="hero-inner">
+      <h2 class="title">MacBook Air M2</h2>
+      <p class="subtitle">Blazing performance with M-series silicon.</p>
+      <div class="cta-row">
+        <a class="btn" href="#store">Buy</a>
+        <a class="btn secondary" href="#">Learn more ›</a>
+      </div>
+      <div class="hero-img">
+        <img src="./Images/mackbook.jpg" alt="MacBook Air">
+      </div>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section class="section">
+    <div class="container grid-2">
+      <article class="card dark" id="watch">
+        <div class="content">
+          <h3 class="card-title">Apple Watch Series 9</h3>
+          <p class="card-sub">Smarter workouts. Deeper insights.</p>
+        </div>
+        <div class="art">
+          <img src="./Images/watch series 9.jpg" alt="Apple Watch">
+        </div>
+      </article>
+
+      <article class="card" id="ipad">
+        <div class="content">
+          <h3 class="card-title">iPad Air</h3>
+          <p class="card-sub">Powerful. Colorful. Delightful.</p>
+        </div>
+        <div class="art">
+          <img src="./Images/ipad air.jpg" alt="iPad Air">
+        </div>
+      </article>
+
+      <article class="card" id="airpods">
+        <div class="content">
+          <h3 class="card-title">AirPods Max</h3>
+          <p class="card-sub">High-fidelity audio. Immersive sound.</p>
+        </div>
+        <div class="art">
+          <img src="./Images/airpods max.jpg" alt="AirPods Max">
+        </div>
+      </article>
+
+      <article class="card dark" id="tv">
+        <div class="content">
+          <h3 class="card-title">Apple TV 4K</h3>
+          <p class="card-sub">A higher dimension of entertainment.</p>
+        </div>
+        <div class="art">
+          <img src="./Images/apple tv.jpg" style="object-fit: fill;"alt="Apple TV 4K">
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Entertainment band --> 
+   <section class="section" id="entertainment" style="background:#000; color:#fff;"> 
+    <div class="container" data-animate> 
+      <h3 style="font-size:clamp(1.6rem,3.2vw,2.6rem); margin:0 0 .4rem">Entertainment</h3> 
+      <p style="color:#a1a1a6; margin:0 0 1.2rem">Original shows and movies. Millions of songs. Arcade games. One seamless experience.</p> 
+      <div class="grid-2"> <div class="card dark" style="min-height:360px" data-animate> 
+        <div class="content"> 
+          <h4 class="card-title">TV+</h4> 
+          <p class="card-sub">Award‑winning series and films.</p> 
+        </div> 
+        <div class="art">TV+ artwork</div> 
+      </div> 
+      <div class="card dark" style="min-height:360px" data-animate> 
+        <div class="content"> 
+          <h4 class="card-title">Music</h4> 
+          <p class="card-sub">Over 100 million songs. Ad‑free.</p> 
+        </div> 
+        <div class="art">Music artwork</div> 
+      </div> 
+    </div> 
+  </div>
+</section> 
+<!-- Support CTA --> 
+ <section class="section" id="support"> 
+  <div class="container" data-animate> 
+    <div class="card" style="min-height:220px; display:flex; align-items:center; justify-content:space-between; padding:2rem;"> 
+      <div> 
+        <h3 class="card-title" style="margin:.2rem 0">Need shopping help?</h3> 
+        <p class="card-sub">Ask a Specialist or visit a Store.</p> 
+        <p class="cta-row" style="margin-top:.6rem">
+          <a class="btn" style="background:#1d1d1f" href="#">Chat now</a>
+          <a class="btn secondary" href="#">Find a store ›</a>
+        </p> 
+      </div> 
+      <div class="art" aria-hidden="true" style="max-width:480px; width:45%;">Support illustration</div> 
+    </div> 
+  </div> 
+</section> 
+<footer> 
+  <div class="footer-inner"> 
+    <div class="footer-grid"> 
+      <div> 
+        <h4>Shop and Learn</h4> 
+        <a href="#mac">Mac</a> 
+        <a href="#ipad">iPad</a> 
+        <a href="#iphone">iPhone</a> 
+        <a href="#watch">Watch</a> 
+        <a href="#airpods">AirPods</a> 
+        <a href="#tv">TV & Home</a> 
+      </div> 
+      <div> 
+        <h4>Services</h4> 
+        <a href="#entertainment">TV+</a> 
+        <a href="#entertainment">Music</a> 
+        <a href="#entertainment">Arcade</a> 
+      </div> 
+      <div> 
+        <h4>Apple Store</h4> 
+        <a href="#">Find a Store</a> 
+        <a href="#">Genius Bar</a> 
+        <a href="#">Today at Store</a> 
+      </div> 
+      <div> 
+        <h4>For Business</h4> 
+        <a href="#">Shop for Business</a> 
+        <a href="#">Business Essentials</a> 
+      </div> 
+      <div> 
+        <h4>About</h4> 
+        <a href="#">Newsroom</a> 
+        <a href="#">Investors</a> 
+        <a href="#">Ethics & Compliance</a> 
+      </div> 
+    </div> 
+    <div class="legal"> 
+      <span>© 2025 Apple‑Style Demo. For learning only; not affiliated with Apple.</span> 
+      <a href="#" style="color:#6e6e73">Privacy Policy</a> 
+      <a href="#" style="color:#6e6e73">Terms of Use</a> 
+    </div> 
+  </div> 
+</footer> 
+<script> // Mobile menu toggle 
+  const menuBtn = document.getElementById('menuBtn'); 
+  const drawer = document.getElementById('drawer'); 
+  menuBtn?.addEventListener('click', () => { const open = drawer.classList.toggle('open'); drawer.setAttribute('aria-hidden', String(!open)); }); // Close drawer on link click (mobile) 
+  drawer?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); })); // Intersection Observer for fade-in animations 
+  const io = new IntersectionObserver((entries) => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }) }, { threshold: 0.15 }); 
+  document.querySelectorAll('[data-animate]')?.forEach(el => io.observe(el)); // Simple header shadow on scroll 
+  const header = document.querySelector('header'); 
+  const onScroll = () => { const scrolled = window.scrollY > 4; header.style.boxShadow = scrolled ? '0 6px 18px rgba(0,0,0,.06)' : 'none'; }; 
+  window.addEventListener('scroll', onScroll, { passive: true }); 
+  onScroll(); // Dummy search + bag actions 
+  document.getElementById('searchBtn')?.addEventListener('click', () => { alert('Search coming soon. This is a demo clone.'); }); 
+  document.getElementById('bagBtn')?.addEventListener('click', () => { alert('Your bag is empty. Add some demo items!'); }); 
+</script>
+</body>
+</html>
